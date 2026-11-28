@@ -63,6 +63,13 @@ locales.enUS = {
 	SHARE_NONE = "No camp features active yet.",
 	NOT_IN_CAMP_SHORT = "I'm not at a camp right now.",
 	NO_CHANNEL = "No channel to share in: join a group or pick another channel in the settings.",
+	CAN_BUILD = "You can add",
+	BUILD = "Build",
+	BUILD_CLICK = "Click to build it at this campfire.",
+	USE = "Use",
+	USE_CLICK = "Click to throw it into this campfire.",
+	VIOLET_DUST = "Camp buffs last 2 hours",
+	OPT_BUILDABLE = "At a campfire, list what I can build there (click to build)",
 }
 
 locales.trTR = {
@@ -125,6 +132,13 @@ locales.trTR = {
 	SHARE_NONE = "Henüz aktif kamp özelliği yok.",
 	NOT_IN_CAMP_SHORT = "Şu an bir kampta değilim.",
 	NO_CHANNEL = "Paylaşacak kanal yok: bir gruba katıl ya da ayarlardan başka kanal seç.",
+	CAN_BUILD = "Ekleyebileceklerin",
+	BUILD = "Kur",
+	BUILD_CLICK = "Bu kamp ateşine kurmak için tıkla.",
+	USE = "Kullan",
+	USE_CLICK = "Bu kamp ateşine atmak için tıkla.",
+	VIOLET_DUST = "Kamp buffları 2 saat sürer",
+	OPT_BUILDABLE = "Kamp ateşinde kurabileceklerimi listele (tıklayınca kurar)",
 }
 
 locales.deDE = {
@@ -187,6 +201,13 @@ locales.deDE = {
 	SHARE_NONE = "Noch keine Lagereinrichtung aktiv.",
 	NOT_IN_CAMP_SHORT = "Ich bin gerade in keinem Lager.",
 	NO_CHANNEL = "Kein Kanal zum Teilen: tritt einer Gruppe bei oder wähle in den Einstellungen einen anderen Kanal.",
+	CAN_BUILD = "Du kannst hinzufügen",
+	BUILD = "Bauen",
+	BUILD_CLICK = "Klicken, um es an diesem Lagerfeuer zu bauen.",
+	OPT_BUILDABLE = "Am Lagerfeuer zeigen, was ich dort bauen kann (Klick baut es)",
+	USE = "Benutzen",
+	USE_CLICK = "Klicken, um es in dieses Lagerfeuer zu werfen.",
+	VIOLET_DUST = "Lagerbuffs halten 2 Stunden",
 }
 
 locales.frFR = {
@@ -249,6 +270,13 @@ locales.frFR = {
 	SHARE_NONE = "Aucun élément de camp actif pour l'instant.",
 	NOT_IN_CAMP_SHORT = "Je ne suis pas dans un camp.",
 	NO_CHANNEL = "Aucun canal pour partager : rejoignez un groupe ou choisissez un autre canal dans les réglages.",
+	CAN_BUILD = "Vous pouvez ajouter",
+	BUILD = "Construire",
+	BUILD_CLICK = "Cliquez pour le construire près de ce feu de camp.",
+	OPT_BUILDABLE = "Près d'un feu de camp, lister ce que je peux y construire (clic pour construire)",
+	USE = "Utiliser",
+	USE_CLICK = "Cliquez pour le jeter dans ce feu de camp.",
+	VIOLET_DUST = "Les buffs du camp durent 2 heures",
 }
 
 locales.esES = {
@@ -311,6 +339,13 @@ locales.esES = {
 	SHARE_NONE = "Aún no hay elementos del campamento activos.",
 	NOT_IN_CAMP_SHORT = "Ahora no estoy en un campamento.",
 	NO_CHANNEL = "No hay canal para compartir: únete a un grupo o elige otro canal en los ajustes.",
+	CAN_BUILD = "Puedes añadir",
+	BUILD = "Construir",
+	BUILD_CLICK = "Haz clic para construirlo junto a esta hoguera.",
+	OPT_BUILDABLE = "En una hoguera, mostrar lo que puedo construir allí (clic para construir)",
+	USE = "Usar",
+	USE_CLICK = "Haz clic para echarlo a esta hoguera.",
+	VIOLET_DUST = "Los beneficios del campamento duran 2 horas",
 }
 locales.esMX = locales.esES
 
@@ -374,6 +409,13 @@ locales.ptBR = {
 	SHARE_NONE = "Nenhum item do acampamento ativo ainda.",
 	NOT_IN_CAMP_SHORT = "Não estou num acampamento agora.",
 	NO_CHANNEL = "Nenhum canal para compartilhar: entre num grupo ou escolha outro canal nas configurações.",
+	CAN_BUILD = "Você pode adicionar",
+	BUILD = "Construir",
+	BUILD_CLICK = "Clique para construir nesta fogueira.",
+	OPT_BUILDABLE = "Na fogueira, listar o que posso construir ali (clique para construir)",
+	USE = "Usar",
+	USE_CLICK = "Clique para jogar nesta fogueira.",
+	VIOLET_DUST = "Os bônus do acampamento duram 2 horas",
 }
 
 locales.ruRU = {
@@ -436,6 +478,13 @@ locales.ruRU = {
 	SHARE_NONE = "Пока нет активных объектов лагеря.",
 	NOT_IN_CAMP_SHORT = "Сейчас я не в лагере.",
 	NO_CHANNEL = "Нет канала для отправки: вступите в группу или выберите другой канал в настройках.",
+	CAN_BUILD = "Можно добавить",
+	BUILD = "Построить",
+	BUILD_CLICK = "Нажмите, чтобы построить у этого костра.",
+	OPT_BUILDABLE = "У костра показывать, что я могу там построить (щелчок строит)",
+	USE = "Использовать",
+	USE_CLICK = "Нажмите, чтобы бросить в этот костёр.",
+	VIOLET_DUST = "Эффекты лагеря длятся 2 часа",
 }
 
 locales.itIT = {
@@ -498,6 +547,13 @@ locales.itIT = {
 	SHARE_NONE = "Nessun elemento dell'accampamento attivo.",
 	NOT_IN_CAMP_SHORT = "Ora non sono in un accampamento.",
 	NO_CHANNEL = "Nessun canale per condividere: entra in un gruppo o scegli un altro canale nelle impostazioni.",
+	CAN_BUILD = "Puoi aggiungere",
+	BUILD = "Costruisci",
+	BUILD_CLICK = "Clicca per costruirlo presso questo fuoco da campo.",
+	OPT_BUILDABLE = "Al fuoco da campo, elenca ciò che posso costruire (clic per costruire)",
+	USE = "Usa",
+	USE_CLICK = "Clicca per gettarlo in questo fuoco da campo.",
+	VIOLET_DUST = "I benefici dell'accampamento durano 2 ore",
 }
 
 locales.koKR = {
@@ -560,6 +616,13 @@ locales.koKR = {
 	SHARE_NONE = "아직 활성화된 야영지 시설이 없습니다.",
 	NOT_IN_CAMP_SHORT = "지금은 야영지에 있지 않습니다.",
 	NO_CHANNEL = "공유할 채널이 없습니다: 파티에 참여하거나 설정에서 다른 채널을 고르세요.",
+	CAN_BUILD = "추가할 수 있는 것",
+	BUILD = "건설",
+	BUILD_CLICK = "클릭하면 이 모닥불에 건설합니다.",
+	OPT_BUILDABLE = "모닥불에서 건설할 수 있는 것을 표시 (클릭하면 건설)",
+	USE = "사용",
+	USE_CLICK = "클릭하면 이 모닥불에 던집니다.",
+	VIOLET_DUST = "야영지 강화 효과 2시간 지속",
 }
 
 locales.zhCN = {
@@ -622,6 +685,13 @@ locales.zhCN = {
 	SHARE_NONE = "目前没有生效的营地设施。",
 	NOT_IN_CAMP_SHORT = "我现在不在营地中。",
 	NO_CHANNEL = "没有可分享的频道：请加入队伍或在设置中选择其他频道。",
+	CAN_BUILD = "你可以添加",
+	BUILD = "建造",
+	BUILD_CLICK = "点击在此营火旁建造。",
+	OPT_BUILDABLE = "在营火旁列出我可以建造的设施（点击即可建造）",
+	USE = "使用",
+	USE_CLICK = "点击将其投入此营火。",
+	VIOLET_DUST = "营地增益持续2小时",
 }
 
 locales.zhTW = {
@@ -684,6 +754,13 @@ locales.zhTW = {
 	SHARE_NONE = "目前沒有生效的營地設施。",
 	NOT_IN_CAMP_SHORT = "我現在不在營地中。",
 	NO_CHANNEL = "沒有可分享的頻道：請加入隊伍或在設定中選擇其他頻道。",
+	CAN_BUILD = "你可以新增",
+	BUILD = "建造",
+	BUILD_CLICK = "點擊在此營火旁建造。",
+	OPT_BUILDABLE = "在營火旁列出我可以建造的設施（點擊即可建造）",
+	USE = "使用",
+	USE_CLICK = "點擊將其投入此營火。",
+	VIOLET_DUST = "營地增益持續2小時",
 }
 
 local locale = "enUS"

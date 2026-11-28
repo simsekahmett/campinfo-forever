@@ -90,6 +90,146 @@ local function GetRow(i)
 	return row
 end
 
+---------------------------------------------------------------------------
+-- Build buttons. Casting a spell needs secure buttons, and a frame holding or anchored
+-- to secure frames cannot be shown, hidden or moved in combat. So the buttons live in
+-- their own box, which is let go of the panel when combat starts and comes back after.
+---------------------------------------------------------------------------
+
+local BUILD_ROW = 22
+local fighting = false -- from PLAYER_REGEN_DISABLED until PLAYER_REGEN_ENABLED
+local function Locked()
+	return fighting or InCombatLockdown()
+end
+local buildBox
+local buildButtons = {}
+
+local function BuildOnEnter(self)
+	if not self.spellId and not self.itemId then
+		return
+	end
+	GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
+	local shown
+	if self.toyId and GameTooltip.SetToyByItemID then
+		shown = pcall(GameTooltip.SetToyByItemID, GameTooltip, self.toyId)
+	elseif self.itemId then
+		shown = pcall(GameTooltip.SetItemByID, GameTooltip, self.itemId)
+	else
+		shown = pcall(GameTooltip.SetSpellByID, GameTooltip, self.spellId)
+	end
+	if not shown then
+		GameTooltip:SetText(self.text:GetText() or "")
+	end
+	GameTooltip:AddLine(self.toyId and L.USE_CLICK or L.BUILD_CLICK, 0.3, 1, 0.3)
+	GameTooltip:Show()
+end
+
+local function GetBuildButton(i)
+	local b = buildButtons[i]
+	if b then
+		return b
+	end
+	b = CreateFrame("Button", "CampInfoForeverBuild" .. i, buildBox, "SecureActionButtonTemplate")
+	b:RegisterForClicks("AnyUp", "AnyDown")
+	b:SetAttribute("type", "spell")
+	b:SetHeight(BUILD_ROW)
+	b.highlight = b:CreateTexture(nil, "HIGHLIGHT")
+	b.highlight:SetAllPoints()
+	b.highlight:SetColorTexture(1, 0.69, 0.25, 0.15)
+	b.icon = b:CreateTexture(nil, "ARTWORK")
+	b.icon:SetSize(ICON + 2, ICON + 2)
+	b.icon:SetPoint("LEFT", 0, 0)
+	b.icon:SetTexCoord(0.08, 0.92, 0.08, 0.92)
+	b.status = b:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
+	b.status:SetPoint("RIGHT", -2, 0)
+	b.status:SetTextColor(0.3, 1, 0.3)
+	b.status:SetText(L.BUILD)
+	b.text = b:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
+	b.text:SetPoint("LEFT", b.icon, "RIGHT", 6, 0)
+	b.text:SetPoint("RIGHT", b.status, "LEFT", -6, 0)
+	b.text:SetJustifyH("LEFT")
+	b.text:SetWordWrap(false)
+	b:SetScript("OnEnter", BuildOnEnter)
+	b:SetScript("OnLeave", RowOnLeave)
+	buildButtons[i] = b
+	return b
+end
+
+local function ReleaseBuildBox()
+	if buildBox and not Locked() then
+		buildBox:Hide()
+		buildBox:ClearAllPoints()
+	end
+end
+
+-- Lays out the build buttons at y in the panel; returns the height they take.
+local function LayoutBuild(list, y)
+	if Locked() or not list or #list == 0 then
+		ReleaseBuildBox()
+		return 0
+	end
+	if not buildBox then
+		buildBox = CreateFrame("Frame", "CampInfoForeverBuildBox", UIParent)
+		buildBox:SetFrameStrata("MEDIUM")
+		buildBox:SetFrameLevel(frame:GetFrameLevel() + 10)
+	end
+	buildBox:SetScale(frame:GetScale())
+	buildBox:ClearAllPoints()
+	buildBox:SetPoint("TOPLEFT", frame, "TOPLEFT", PAD, y)
+	buildBox:SetSize(WIDTH - PAD * 2, #list * BUILD_ROW)
+	for i, r in ipairs(list) do
+		local b = GetBuildButton(i)
+		b:ClearAllPoints()
+		b:SetPoint("TOPLEFT", 0, -(i - 1) * BUILD_ROW)
+		b:SetPoint("RIGHT", buildBox, "RIGHT", 0, 0)
+		-- The Pouch of Violet Dust is a toy, used from the toy box.
+		if r.toyId then
+			b:SetAttribute("type", "toy")
+			b:SetAttribute("toy", r.toyId)
+			b:SetAttribute("item", nil)
+			b:SetAttribute("spell", nil)
+		-- A crafted object (the Fish Bowl) is placed by using its item.
+		elseif r.itemId then
+			b:SetAttribute("type", "item")
+			b:SetAttribute("item", "item:" .. r.itemId)
+			b:SetAttribute("spell", nil)
+		else
+			b:SetAttribute("type", "spell")
+			b:SetAttribute("item", nil)
+			b:SetAttribute("spell", r.spellId)
+		end
+		b.spellId = r.spellId
+		b.itemId = r.itemId or r.toyId
+		b.toyId = r.toyId
+		b.status:SetText(r.toyId and L.USE or L.BUILD)
+		b.icon:SetTexture(r.icon)
+		b.text:SetText("|cffffd100" .. r.name .. "|r  " .. (r.short or ""))
+		b:Show()
+	end
+	for i = #list + 1, #buildButtons do
+		buildButtons[i]:Hide()
+	end
+	buildBox:Show()
+	return #list * BUILD_ROW
+end
+
+local combat = CreateFrame("Frame")
+combat:RegisterEvent("PLAYER_REGEN_DISABLED")
+combat:RegisterEvent("PLAYER_REGEN_ENABLED")
+combat:SetScript("OnEvent", function(_, event)
+	if event == "PLAYER_REGEN_DISABLED" then
+		-- Still allowed while this event runs: let go of the panel before the lockdown.
+		if buildBox then
+			buildBox:Hide()
+			buildBox:ClearAllPoints()
+		end
+		fighting = true
+	else
+		fighting = false
+	end
+	Panel.RefreshIfShown()
+end)
+
 local function Create()
 	frame = CreateFrame("Frame", "CampInfoForeverPanel", UIParent, "BackdropTemplate")
 	frame:SetSize(WIDTH, 120)
@@ -160,6 +300,8 @@ local function Create()
 	frame.missing = footerButton(L.BTN_MISSING, function()
 		ns.Share("missing")
 	end)
+
+	frame:SetScript("OnHide", ReleaseBuildBox)
 
 	frame:Hide()
 	ApplyPosition()
@@ -269,6 +411,13 @@ local function Layout(info)
 			add("on", r.icon, line(r), r.status, { 0.8, 0.8, 0.8 }, r.spellId)
 		end
 	end
+	-- What you can add to this camp, one click each.
+	if info.buildable and #info.buildable > 0 and not Locked() then
+		add("header", nil, L.CAN_BUILD, nil, { 0.8, 0.8, 0.8 })
+		y = y - LayoutBuild(info.buildable, y) - 2
+	else
+		LayoutBuild(nil)
+	end
 	if #info.nearby > 0 then
 		add("header", nil, L.NEARBY_CAMPS)
 		for _, r in ipairs(info.nearby) do
@@ -366,6 +515,9 @@ end
 function Panel.ApplyScale()
 	if frame then
 		frame:SetScale(ns.db.settings.scale or 1)
+	end
+	if buildBox and not Locked() then
+		buildBox:SetScale(ns.db.settings.scale or 1)
 	end
 end
 

@@ -25,6 +25,7 @@ No more hovering over the Camp Benefits buff and reading long tooltips.
 
 - **See a camp before you sit.** Every camp object you point at near the fire is listed in the panel under *At this camp* until the camp's buffs arrive.
 - **Real numbers for your level.** Values come straight from the game's own Camp Benefits aura, for example *Lodestone: Melee Attack Power +20*.
+- **Build with one click.** At a campfire, the panel lists the camp objects you can add there, with the buff each gives. Click one and it is built. Only what the camp still lacks and what you have the reagents for is listed. Own the Pouch of Violet Dust? It is listed too until the fire turns violet.
 - **What's missing.** Features this camp doesn't have yet are listed in grey. You can turn this off with *Show only available buffs*.
 - **Outdoor camps only.** The panel doesn't open by itself in capital cities, dungeons or raids. You can allow capital cities in the settings.
 - **Share in chat.** One click posts the camp's buffs, or asks everyone nearby in /say who can build the missing features.

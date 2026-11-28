@@ -17,6 +17,75 @@ local WIDTH, MIN_HEIGHT, PADDING = 460, 300, 16
 -- The newest first. In each language: a section title, followed by its lines ("- ...").
 WhatsNew.NOTES = {
 	{
+		version = "1.7.0",
+		enUS = {
+			"Build with one click",
+			"- At a campfire, the panel lists the camp objects you can add there and the buff each gives. Click one to build it.",
+			"- Only buffs the camp does not have yet are listed, and only objects you can build now.",
+			"- If you own the Pouch of Violet Dust and the fire is not violet yet, it is listed too: one click throws it into the fire.",
+		},
+		trTR = {
+			"Tek tıkla kurulum",
+			"- Kamp ateşinde panel, oraya ekleyebileceğin kamp objelerini ve verdikleri buffı listeler. Kurmak için tıklaman yeter.",
+			"- Sadece kampta henüz olmayan bufflar ve şu an kurabildiğin objeler listelenir.",
+			"- Pouch of Violet Dust sende varsa ve ateş henüz mor değilse o da listelenir: tek tıkla ateşe atılır.",
+		},
+		deDE = {
+			"Mit einem Klick bauen",
+			"- Am Lagerfeuer zeigt das Fenster die Lagerobjekte, die du dort hinzufügen kannst, und ihren Buff. Ein Klick baut es.",
+			"- Nur Buffs, die das Lager noch nicht hat, und nur Objekte, die du jetzt bauen kannst.",
+			"- Hast du den Pouch of Violet Dust und ist das Feuer noch nicht violett, steht er auch dort: Ein Klick wirft ihn ins Feuer.",
+		},
+		frFR = {
+			"Construire en un clic",
+			"- Près d'un feu de camp, le panneau liste les objets de camp que vous pouvez y ajouter et leur buff. Un clic le construit.",
+			"- Seuls les buffs que le camp n'a pas encore, et les objets que vous pouvez construire maintenant.",
+			"- Si vous avez le Pouch of Violet Dust et que le feu n'est pas encore violet, il est listé aussi : un clic le jette dans le feu.",
+		},
+		esES = {
+			"Construir con un clic",
+			"- En una hoguera, el panel muestra los objetos de campamento que puedes añadir y el beneficio de cada uno. Un clic lo construye.",
+			"- Solo aparecen los beneficios que el campamento aún no tiene y los objetos que puedes construir ahora.",
+			"- Si tienes el Pouch of Violet Dust y el fuego aún no es violeta, también aparece: un clic lo echa al fuego.",
+		},
+		ptBR = {
+			"Construa com um clique",
+			"- Na fogueira, o painel lista os objetos de acampamento que você pode adicionar e o bônus de cada um. Um clique constrói.",
+			"- Só aparecem os bônus que o acampamento ainda não tem e os objetos que você pode construir agora.",
+			"- Se você tem o Pouch of Violet Dust e o fogo ainda não está violeta, ele também aparece: um clique o joga no fogo.",
+		},
+		ruRU = {
+			"Постройка одним щелчком",
+			"- У костра окно показывает объекты лагеря, которые вы можете добавить, и эффект каждого. Щелчок строит объект.",
+			"- Только эффекты, которых в лагере ещё нет, и только объекты, которые вы можете построить сейчас.",
+			"- Если у вас есть Pouch of Violet Dust, а огонь ещё не фиолетовый, он тоже в списке: щелчок бросает его в костёр.",
+		},
+		itIT = {
+			"Costruisci con un clic",
+			"- Al fuoco da campo, il pannello elenca gli oggetti che puoi aggiungere e il beneficio di ciascuno. Un clic lo costruisce.",
+			"- Solo i benefici che l'accampamento non ha ancora e solo gli oggetti che puoi costruire ora.",
+			"- Se hai il Pouch of Violet Dust e il fuoco non è ancora viola, è elencato anche lui: un clic lo getta nel fuoco.",
+		},
+		koKR = {
+			"클릭 한 번으로 건설",
+			"- 모닥불에서 창이 그곳에 추가할 수 있는 야영지 시설과 각 시설의 강화 효과를 보여 줍니다. 클릭하면 건설합니다.",
+			"- 야영지에 아직 없는 강화 효과와 지금 건설할 수 있는 시설만 표시됩니다.",
+			"- Pouch of Violet Dust가 있고 불이 아직 보라색이 아니면 함께 표시됩니다: 클릭하면 불에 던집니다.",
+		},
+		zhCN = {
+			"一键建造",
+			"- 在营火旁，面板会列出你可以添加的营地设施及其增益。点击即可建造。",
+			"- 只列出营地尚未拥有的增益，以及你现在能建造的设施。",
+			"- 如果你拥有 Pouch of Violet Dust 且火焰还不是紫色，它也会列出：点击即可投入火中。",
+		},
+		zhTW = {
+			"一鍵建造",
+			"- 在營火旁，面板會列出你可以新增的營地設施及其增益。點擊即可建造。",
+			"- 只列出營地尚未擁有的增益，以及你現在能建造的設施。",
+			"- 如果你擁有 Pouch of Violet Dust 且火焰還不是紫色，它也會列出：點擊即可投入火中。",
+		},
+	},
+	{
 		version = "1.6.0",
 		enUS = {
 			"Camps shared between players",

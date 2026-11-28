@@ -31,7 +31,7 @@ local FEATURES = {
 	{ key = "INCENSE", ids = { 651955 }, covered = { 1459, 23028 }, place = 1307251, spell = 1229513, name = "Incense Candle", icon = "Interface\\Icons\\INV_Misc_Candle_01" },
 	{ key = "BANNER", ids = { 612350, 612351 }, covered = { 14752, 27681 }, place = 1307239, placeHorde = 1307240, spell = 1229718, name = "Faction Banner", icon = "Interface\\Icons\\INV_BannerPVP_02" },
 	{ key = "CHAIR", ids = { 612275 }, covered = { 24907 }, place = 1307229, spell = 1229519, name = "Camp Chair", icon = "Interface\\Icons\\Spell_Nature_Sleep" },
-	{ key = "FISH_BOWL", ids = { 651954 }, covered = { 20217, 25898 }, place = 1307245, spell = 1230098, name = "Fish Bowl", icon = "Interface\\Icons\\INV_Misc_Fish_02" },
+	{ key = "FISH_BOWL", ids = { 651954 }, covered = { 20217, 25898 }, place = 1307245, craft = 1229745, spell = 1230098, name = "Fish Bowl", icon = "Interface\\Icons\\INV_Misc_Fish_02" },
 	{ key = "LUTE", ids = { 651952 }, covered = { 1126, 21849 }, place = 1307234, spell = 1230653, name = "Enchanted Lute", icon = "Interface\\Icons\\INV_Misc_Drum_01" },
 	{ key = "MANA_WELL", ids = { 651948 }, covered = { 19742, 25894 }, place = 1307259, spell = 1230587, name = "Mana Well", icon = "Interface\\Icons\\INV_Drink_07" },
 }
@@ -117,6 +117,7 @@ local DEFAULTS = {
 	whisperReply = false,
 	network = true,
 	mapPins = true,
+	showBuildable = true,
 }
 
 -- Capital cities (Classic map IDs). Camps there do not open the panel on their own.
@@ -568,6 +569,193 @@ local function SeeObject(object)
 	end
 end
 
+---------------------------------------------------------------------------
+-- What you can build at this camp
+---------------------------------------------------------------------------
+
+-- The build spell for your faction (the Faction Banner has one per faction).
+local function PlaceSpell(object)
+	if object.placeHorde and UnitFactionGroup and UnitFactionGroup("player") == "Horde" then
+		return object.placeHorde
+	end
+	return object.place
+end
+ns.PlaceSpell = PlaceSpell
+
+local function KnowsSpell(spellId)
+	local checks = {
+		IsPlayerSpell,
+		IsSpellKnown,
+		C_SpellBook and C_SpellBook.IsSpellKnown,
+	}
+	for _, check in pairs(checks) do
+		if type(check) == "function" then
+			local ok, known = pcall(check, spellId)
+			if ok and Unsecret(known) then
+				return true
+			end
+		end
+	end
+	return false
+end
+
+-- False when the spell cannot be cast now, for example when reagents are missing.
+local function CanCast(spellId)
+	local check = (C_Spell and C_Spell.IsSpellUsable) or IsUsableSpell
+	if not check then
+		return true
+	end
+	local ok, usable = pcall(check, spellId)
+	if not ok then
+		return true
+	end
+	usable = Unsecret(usable)
+	return usable == nil or usable and true or false
+end
+
+-- The spell an item casts when used, or nil.
+local function ItemSpell(itemId)
+	local get = (C_Item and C_Item.GetItemSpell) or GetItemSpell
+	if not get then
+		return nil
+	end
+	local ok, _, spellId = pcall(get, itemId)
+	if ok then
+		return Unsecret(spellId)
+	end
+end
+
+-- Some objects are crafted (the Fish Bowl, with Fishing) and placed by using the item:
+-- the first item in the bags that casts this object's build spell, or nil.
+local function PlaceItem(object)
+	local spellId = PlaceSpell(object)
+	local slots = (C_Container and C_Container.GetContainerNumSlots) or GetContainerNumSlots
+	local itemAt = (C_Container and C_Container.GetContainerItemID) or GetContainerItemID
+	if not slots or not itemAt then
+		return nil
+	end
+	for bag = 0, 4 do
+		local okSlots, count = pcall(slots, bag)
+		count = okSlots and Unsecret(count) or 0
+		for slot = 1, (type(count) == "number" and count or 0) do
+			local ok, itemId = pcall(itemAt, bag, slot)
+			itemId = ok and Unsecret(itemId) or nil
+			if itemId and ItemSpell(itemId) == spellId then
+				return itemId
+			end
+		end
+	end
+end
+
+-- The objects whose buff is already at this camp, by buff group ("same" key or own key).
+local function CampGroups(campKeys, shared)
+	local present = {}
+	local function mark(key)
+		local object = key and ObjectByKey(key)
+		if object then
+			present[object.same or object.key] = true
+		end
+	end
+	for key in pairs(state.seen) do
+		mark(key)
+	end
+	for key in pairs(shared or {}) do
+		mark(key)
+	end
+	-- Camp Benefits tells about this camp only once you sat here.
+	if state.campFresh then
+		for _, key in ipairs(campKeys or {}) do
+			mark(key)
+		end
+	end
+	return present
+end
+
+-- One row per buff this camp lacks that you can build now: the highest tier you know
+-- and have the reagents for, or carry the crafted item of. Objects you cannot build are
+-- left out.
+local function Buildable(campKeys, shared)
+	local present = CampGroups(campKeys, shared)
+	local best, order, items = {}, {}, {}
+	for _, object in ipairs(CAMP_OBJECTS) do
+		local group = object.same or object.key
+		if not present[group] then
+			local spellId = PlaceSpell(object)
+			local itemId
+			if not (KnowsSpell(spellId) and CanCast(spellId)) then
+				itemId = PlaceItem(object)
+			end
+			if itemId or (KnowsSpell(spellId) and CanCast(spellId)) then
+				if not best[group] then
+					order[#order + 1] = group
+				end
+				best[group] = object -- later entries are higher tiers
+				items[group] = itemId
+			end
+		end
+	end
+	local rows = {}
+	for _, group in ipairs(order) do
+		local object = best[group]
+		local target = (object.same and ObjectByKey(object.same)) or object
+		local text = BuffText(object) or ""
+		local short = target.spell and ShortValue(target, text) or text
+		rows[#rows + 1] = {
+			key = object.key, spellId = PlaceSpell(object), itemId = items[group], name = ObjectName(object),
+			icon = SpellIcon(PlaceSpell(object)) or object.icon or ns.ICON_UNKNOWN,
+			short = short,
+		}
+	end
+	return rows
+end
+
+-- Pouch of Violet Dust, a toy: thrown into the campfire, its flames turn violet and
+-- the camp's buffs last two hours instead of one.
+local VIOLET_DUST = 289439
+
+local function ItemCooldownLeft(itemId)
+	local get = (C_Container and C_Container.GetItemCooldown) or GetItemCooldown
+	if not get then
+		return 0
+	end
+	local ok, start, duration = pcall(get, itemId)
+	start, duration = ok and Unsecret(start), ok and Unsecret(duration)
+	if type(start) == "number" and type(duration) == "number" and start > 0 and duration > 1.5 then
+		return start + duration - GetTime()
+	end
+	return 0
+end
+
+-- A row for the build list when you own the pouch and can use it now, or nil.
+local function VioletDust()
+	if not (PlayerHasToy and Unsecret(PlayerHasToy(VIOLET_DUST))) then
+		return nil
+	end
+	if C_ToyBox and C_ToyBox.IsToyUsable then
+		local ok, usable = pcall(C_ToyBox.IsToyUsable, VIOLET_DUST)
+		if ok and Unsecret(usable) == false then
+			return nil
+		end
+	end
+	if ItemCooldownLeft(VIOLET_DUST) > 0 then
+		return nil
+	end
+	local name, icon
+	if C_ToyBox and C_ToyBox.GetToyInfo then
+		local ok, _, toyName, toyIcon = pcall(C_ToyBox.GetToyInfo, VIOLET_DUST)
+		if ok then
+			name, icon = Unsecret(toyName), Unsecret(toyIcon)
+		end
+	end
+	if not icon and C_Item and C_Item.GetItemIconByID then
+		icon = C_Item.GetItemIconByID(VIOLET_DUST)
+	end
+	return {
+		key = "VIOLET_DUST", toyId = VIOLET_DUST, name = name or "Pouch of Violet Dust",
+		icon = icon or ns.ICON_UNKNOWN, short = L.VIOLET_DUST,
+	}
+end
+
 -- When an aura was put on you (GetTime() clock), or nil if the client hides it.
 local function AppliedAt(aura)
 	if not aura then
@@ -689,9 +877,17 @@ function ns.Snapshot()
 
 	-- At a campfire: the objects you pointed at or other players saw here, and the buff each
 	-- gives when you sit. What others saw may be gone, so it says when it was last seen.
-	local seenRows = {}
+	local seenRows, buildable = {}, {}
 	if campfire then
 		local shared = ns.Comm.CampHere() or {}
+		if ns.db.settings.showBuildable then
+			buildable = Buildable(campKeys, shared)
+			-- The fire is not violet yet: offer the Pouch of Violet Dust if you have it.
+			local dust = not violet and VioletDust()
+			if dust then
+				buildable[#buildable + 1] = dust
+			end
+		end
 		for _, object in ipairs(CAMP_OBJECTS) do
 			if state.seen[object.key] or shared[object.key] then
 				local text = BuffText(object) or L.NO_BUFF_KNOWN
@@ -743,6 +939,7 @@ function ns.Snapshot()
 		extras = extras,
 		violet = violet,
 		seen = seenRows,
+		buildable = buildable,
 		nearby = nearby,
 		campKeys = campKeys,
 	}
@@ -1125,6 +1322,21 @@ local function DebugReport()
 		local aura = FindAura(buffs, feature.spell)
 		Print(string.format("  %s / %s (%d): %s", feature.name, tostring(SpellName(feature.spell)), feature.spell, aura and "yes" or "no"))
 	end
+	-- Which build spells this character knows, and whether it can cast them now.
+	local builds = {}
+	for _, object in ipairs(CAMP_OBJECTS) do
+		local spellId = PlaceSpell(object)
+		if KnowsSpell(spellId) then
+			builds[#builds + 1] = object.name .. (CanCast(spellId) and "" or " (no reagents)")
+		elseif PlaceItem(object) then
+			builds[#builds + 1] = object.name .. " (item in bags)"
+		elseif object.craft and KnowsSpell(object.craft) then
+			builds[#builds + 1] = object.name .. " (recipe known, craft one first)"
+		end
+	end
+	Print("  Can build: " .. (#builds > 0 and table.concat(builds, ", ") or "none"))
+	local owned = PlayerHasToy and Unsecret(PlayerHasToy(VIOLET_DUST))
+	Print(string.format("  Pouch of Violet Dust: %s, cooldown %ds", owned and "owned" or "not owned", math.max(0, math.floor(ItemCooldownLeft(VIOLET_DUST)))))
 	local info = ns.Snapshot()
 	for _, row in ipairs(info.active) do
 		Print("  = " .. row.name .. ": " .. row.text)
@@ -1308,7 +1520,7 @@ end
 
 local events = CreateFrame("Frame")
 events:RegisterEvent("ADDON_LOADED")
-events:SetScript("OnEvent", function(self, event, arg1, arg2)
+events:SetScript("OnEvent", function(self, event, arg1, arg2, arg3)
 	if event == "ADDON_LOADED" then
 		if arg1 ~= addonName then
 			return
@@ -1325,6 +1537,10 @@ events:SetScript("OnEvent", function(self, event, arg1, arg2)
 		self:RegisterUnitEvent("UNIT_AURA", "player")
 		self:RegisterEvent("CHAT_MSG_WHISPER")
 		self:RegisterEvent("PLAYER_LEVEL_UP")
+		self:RegisterUnitEvent("UNIT_SPELLCAST_SUCCEEDED", "player")
+		-- Reagents and known build spells decide what the panel offers to build.
+		self:RegisterEvent("BAG_UPDATE_DELAYED")
+		self:RegisterEvent("SPELLS_CHANGED")
 	elseif event == "PLAYER_LOGIN" then
 		CheckLevel()
 		PreloadSpells()
@@ -1339,5 +1555,15 @@ events:SetScript("OnEvent", function(self, event, arg1, arg2)
 		QueueUpdate()
 	elseif event == "CHAT_MSG_WHISPER" then
 		OnWhisper(arg1, arg2)
+	elseif event == "UNIT_SPELLCAST_SUCCEEDED" then
+		-- You built an object here: it is part of this camp now.
+		local object = OBJECT_BY_PLACE[Unsecret(arg3)]
+		if object and state.nearCampfire then
+			SeeObject(object)
+		end
+	elseif event == "BAG_UPDATE_DELAYED" or event == "SPELLS_CHANGED" then
+		if state.nearCampfire then
+			QueueUpdate(0.5)
+		end
 	end
 end)
